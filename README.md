@@ -6,6 +6,7 @@ WildScape game created in Code::Blocks 20.03 using Irrlicht 1.8.4 Engine.
 
 * WASD - Move
 * Mouse - Rotate Camera
+* Escape - Show/Hide Menu
 
 # Credits
 
