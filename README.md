@@ -1,10 +1,11 @@
 # WildScape
 
-WildScape game created in Code::Blocks 20.03 using Irrlicht 1.8.4 Engine.
+WildScape game created in C++ Code::Blocks 20.03 using Irrlicht 1.8.4 Engine.
 
 # How to play
 
 * WASD - Move
+* Space - Jump
 * Mouse - Rotate Camera
 * Escape - Show/Hide Menu
 
