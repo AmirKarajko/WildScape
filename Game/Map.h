@@ -6,8 +6,6 @@
 
 class Map {
 private:
-    ISceneNodeAnimatorCollisionResponse* cameraCollision;
-
     ICameraSceneNode* getCamera() {
 		return this->camera;
 	}
@@ -48,8 +46,8 @@ private:
         keyMap[7].Action = EKA_STRAFE_RIGHT;
         keyMap[7].KeyCode = KEY_KEY_D;
 
-        keyMap[8].Action = EKA_JUMP_UP;
-        keyMap[8].KeyCode = KEY_SPACE;
+        //keyMap[8].Action = EKA_JUMP_UP;
+        //keyMap[8].KeyCode = KEY_SPACE;
 
         //keyMap[9].Action = EKA_CROUCH;
         //keyMap[9].KeyCode = KEY_KEY_C;
@@ -145,6 +143,7 @@ private:
 
 public:
     ICameraSceneNode* camera;
+    ISceneNodeAnimatorCollisionResponse* cameraCollision;
 
     Map() {
 

@@ -87,6 +87,7 @@ public:
 	}
 
 	bool escapeButtonPressed = false;
+	bool jumpButtonPressed = false;
 
 	void update() {
 		const u32 now = device->getTimer()->getTime();
@@ -106,6 +107,19 @@ public:
 		}
 		else {
             escapeButtonPressed = false;
+        }
+
+        if(eventReceiver->isKeyDown(KEY_SPACE)) {
+            if(!jumpButtonPressed) {
+                if(!map.cameraCollision->isFalling())
+                    if(map.cameraCollision->collisionOccurred()) {
+                        map.cameraCollision->jump((0.75f));
+                    }
+                jumpButtonPressed = true;
+            }
+        }
+        else {
+            jumpButtonPressed = false;
         }
 
         if(gameScreen->playButton) {
