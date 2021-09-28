@@ -7,9 +7,17 @@
 #include "GameScreen.h"
 
 using namespace irr;
+using namespace core;
 
 class GameEventReceiver : public IEventReceiver {
 public:
+    struct SMouseState {
+        position2di Position;
+        bool leftButtonDown;
+
+        SMouseState() : leftButtonDown(false) { }
+    } MouseState;
+
 	virtual bool OnEvent(const SEvent& event) {
 		if (event.EventType == EET_KEY_INPUT_EVENT) {
 			KeyIsDown[event.KeyInput.Key] = event.KeyInput.PressedDown;
@@ -37,7 +45,28 @@ public:
 			}
 		}
 
+		if(event.EventType == EET_MOUSE_INPUT_EVENT) {
+            switch(event.MouseInput.Event) {
+            case EMIE_LMOUSE_PRESSED_DOWN:
+                MouseState.leftButtonDown = true;
+                break;
+            case EMIE_LMOUSE_LEFT_UP:
+                MouseState.leftButtonDown = false;
+                break;
+            case EMIE_MOUSE_MOVED:
+                MouseState.Position.X = event.MouseInput.X;
+                MouseState.Position.Y = event.MouseInput.Y;
+                break;
+            default:
+                break;
+            }
+		}
+
 		return false;
+	}
+
+	const SMouseState & GetMouseState(void) const {
+        return MouseState;
 	}
 
 	virtual bool isKeyDown(EKEY_CODE keyCode) const {
