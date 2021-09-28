@@ -32,6 +32,9 @@ int main() {
 
         context.guienv->drawAll();
 
+        if(context.font)
+            context.font->draw(L"WildScape", rect<s32>(30, 20, 200, 60), SColor(255, 255, 255, 255));
+
         driver->endScene();
     }
 

@@ -34,6 +34,8 @@ private:
 public:
     IGUIEnvironment* guienv;
 
+    IGUIFont* font;
+
 	IVideoDriver* getDriver() {
 		return this->driver;
 	}
@@ -66,6 +68,8 @@ public:
 	}
 
 	void load() {
+	    font = device->getGUIEnvironment()->getFont("Font/font.xml");
+
 		ILightSceneNode* light = smgr->addLightSceneNode(
 			0,
 			vector3df(0, 10, 0),
