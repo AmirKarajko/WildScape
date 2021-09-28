@@ -13,7 +13,7 @@ WildScape game created in C++ Code::Blocks 20.03 using Irrlicht 1.8.4 Engine.
 # Credits
 
 Textures used from sites:
-https://publicdomaintextures.com
-https://opengameart.org/
+- https://publicdomaintextures.com
+- https://opengameart.org/
 
 # Copyright © 2021
