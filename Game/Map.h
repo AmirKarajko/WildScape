@@ -4,8 +4,12 @@
 #include <vector>
 #include "GameObject.h"
 
+#include <time.h>
+
 class Map {
 private:
+    IVideoDriver* driver;
+
     ICameraSceneNode* getCamera() {
 		return this->camera;
 	}
@@ -46,8 +50,8 @@ private:
         keyMap[7].Action = EKA_STRAFE_RIGHT;
         keyMap[7].KeyCode = KEY_KEY_D;
 
-        //keyMap[8].Action = EKA_JUMP_UP;
-        //keyMap[8].KeyCode = KEY_SPACE;
+        keyMap[8].Action = EKA_JUMP_UP;
+        keyMap[8].KeyCode = KEY_SPACE;
 
         //keyMap[9].Action = EKA_CROUCH;
         //keyMap[9].KeyCode = KEY_KEY_C;
@@ -67,38 +71,39 @@ private:
         ground = smgr->getMesh("Models/Ground/ground.obj");
         stone = smgr->getMesh("Models/Stone/stone.obj");
         grass = smgr->getMesh("Models/Grass/grass.obj");
+
         hill = smgr->getMesh("Models/Hill/hill.obj");
 
         switch(id) {
         case 0:
-            for(int x = 0; x < 20; x++) {
-                for(int y = 0; y < 20; y++) {
-                    objects.push_back(GameObject(GameObject::GRASS, vector3df(0 + (x * 10), 0, 0 + (y * 10))));
+            for(int x = 0; x < 40; x++) {
+                for(int y = 0; y < 40; y++) {
+                    objects.push_back(GameObject(GameObject::GRASS, vector3df(0 + (x * 2), 0, 0 + (y * 2)), vector3df(0, rand() % 360, 0)));
                 }
             }
 
             for(int x = 0; x < 20; x++) {
                 for(int y = 0; y < 20; y++) {
-                    objects.push_back(GameObject(GameObject::TREE, vector3df(0 + (x * 10), 0, 0 + (y * 10))));
+                    objects.push_back(GameObject(GameObject::TREE, vector3df(0 + (x * 10), 0, 0 + (y * 10)), vector3df(0, rand() % 360, 0)));
                 }
             }
             for(int x = 0; x < 20; x++) {
                 for(int y = 0; y < 20; y++) {
-                    objects.push_back(GameObject(GameObject::GROUND, vector3df(0 + (x * 10), 0, 0 + (y * 10))));
+                    objects.push_back(GameObject(GameObject::GROUND, vector3df(0 + (x * 10), 0, 0 + (y * 10)), vector3df(0, 0, 0)));
                 }
             }
             for(int x = 0; x < 18; x++) {
                 for(int y = 0; y < 18; y++) {
-                    objects.push_back(GameObject(GameObject::STONE, vector3df(5 + (x * 10), 0, 5 + (y * 10))));
+                    objects.push_back(GameObject(GameObject::STONE, vector3df(5 + (x * 10), 0, 5 + (y * 10)), vector3df(0, 0, 0)));
                 }
             }
-            objects.push_back(GameObject(GameObject::HILL, vector3df(-35, 0, 15)));
-            objects.push_back(GameObject(GameObject::HILL, vector3df(-35, 0, 75)));
+            objects.push_back(GameObject(GameObject::HILL, vector3df(-35, 0, 15), vector3df(0, 0, 0)));
+            objects.push_back(GameObject(GameObject::HILL, vector3df(-35, 0, 75), vector3df(0, 0, 0)));
             break;
         case 1:
             for(int x = 0; x < 20; x++) {
                 for(int y = 0; y < 20; y++) {
-                    objects.push_back(GameObject(GameObject::GROUND, vector3df(0 + (x * 10), 0, 0 + (y * 10))));
+                    objects.push_back(GameObject(GameObject::GROUND, vector3df(0 + (x * 10), 0, 0 + (y * 10)), vector3df(0, 0, 0)));
                 }
             }
             break;
@@ -130,6 +135,7 @@ private:
             if(objects[i].node) {
                 objects[i].node->setMaterialFlag(EMF_LIGHTING, false);
                 objects[i].node->setPosition(objects[i].position);
+                objects[i].node->setRotation(objects[i].rotation);
 
                 if(objects[i].id != GameObject::GRASS)
                     world->addTriangleSelector(smgr->createOctreeTriangleSelector(objects[i].node->getMesh(), objects[i].node));
@@ -139,17 +145,33 @@ private:
         cameraCollision = smgr->createCollisionResponseAnimator(world, camera, vector3df(0.5f, 2, 0.5f), vector3df(0, -5.0f, 0));
         camera->addAnimator(cameraCollision);
         cameraCollision->drop();
+
+        // Axe
+        IAnimatedMesh* axe = smgr->getMesh("Models/Axe/axe.md2");
+        axeNode = smgr->addAnimatedMeshSceneNode(axe, camera, -1);
+        if (axeNode)
+        {
+            axeNode->setMaterialFlag(EMF_LIGHTING, false);
+            axeNode->setPosition(core::vector3df(0.25, -0.6, 0.6));
+            axeNode->setRotation(core::vector3df(0, -180, 0));
+            axeNode->setAnimationSpeed(200);
+            axeNode->setFrameLoop(0, 0);
+            axeNode->setMaterialTexture(0, driver->getTexture("Models/Axe/axe.png"));
+        }
     }
 
 public:
     ICameraSceneNode* camera;
     ISceneNodeAnimatorCollisionResponse* cameraCollision;
 
+    IAnimatedMeshSceneNode* axeNode;
+
     Map() {
 
     }
 
-    Map(ISceneManager* smgr, int id) {
+    Map(ISceneManager* smgr, IVideoDriver* driver, int id) {
+        this->driver = driver;
         this->smgr = smgr;
         this->id = id;
 

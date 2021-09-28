@@ -68,7 +68,7 @@ public:
 	void load() {
 		ILightSceneNode* light = smgr->addLightSceneNode(
 			0,
-			vector3df(0, 0, 0),
+			vector3df(0, 10, 0),
 			SColorf(0.5f, 0.5f, 0.5f, 0.0),
 			800.0f
 		);
@@ -82,12 +82,12 @@ public:
             driver->getTexture("Skybox/irrlicht2_bk.jpg")
         );
 
-		map = Map(this->smgr, 0);
-
+		map = Map(this->smgr, this->driver, 0);
 	}
 
 	bool escapeButtonPressed = false;
 	bool jumpButtonPressed = false;
+	bool actionButtonPressed = false;
 
 	void update() {
 		const u32 now = device->getTimer()->getTime();
@@ -120,6 +120,18 @@ public:
         }
         else {
             jumpButtonPressed = false;
+        }
+
+        if(eventReceiver->MouseState.leftButtonDown) {
+            if(gameScreen->id == GameScreen::PLAY)
+                if(!actionButtonPressed) {
+                    map.axeNode->setFrameLoop(0, 200);
+                    actionButtonPressed = true;
+                }
+        }
+        else {
+            map.axeNode->setFrameLoop(0, 0);
+            actionButtonPressed = false;
         }
 
         if(gameScreen->playButton) {
