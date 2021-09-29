@@ -8,6 +8,8 @@ WildScape game created in C++ Code::Blocks 20.03 using Irrlicht 1.8.4 Engine.
 * Space - Jump
 * Mouse - Rotate Camera
 * Left Mouse - Action
+* 1 - Axe
+* 2 - Longbow
 * Escape - Show/Hide Menu Window
 
 # Credits
