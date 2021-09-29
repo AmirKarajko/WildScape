@@ -71,8 +71,11 @@ private:
         ground = smgr->getMesh("Models/Ground/ground.obj");
         stone = smgr->getMesh("Models/Stone/stone.obj");
         grass = smgr->getMesh("Models/Grass/grass.obj");
-
         hill = smgr->getMesh("Models/Hill/hill.obj");
+
+        axe = smgr->getMesh("Models/Axe/axe.md2");
+        longbow = smgr->getMesh("Models/Longbow/longbow.md2");
+        longbow_arrow = smgr->getMesh("Models/Longbow/longbow_arrow.obj");
 
         switch(id) {
         case 0:
@@ -146,17 +149,27 @@ private:
         camera->addAnimator(cameraCollision);
         cameraCollision->drop();
 
-        // Axe
-        IAnimatedMesh* axe = smgr->getMesh("Models/Axe/axe.md2");
-        axeNode = smgr->addAnimatedMeshSceneNode(axe, camera, -1);
-        if (axeNode)
-        {
-            axeNode->setMaterialFlag(EMF_LIGHTING, false);
-            axeNode->setPosition(core::vector3df(0.25, -0.6, 0.6));
-            axeNode->setRotation(core::vector3df(0, -180, 0));
-            axeNode->setAnimationSpeed(200);
-            axeNode->setFrameLoop(0, 0);
-            axeNode->setMaterialTexture(0, driver->getTexture("Models/Axe/axe.png"));
+        weaponNode.push_back(smgr->addAnimatedMeshSceneNode(axe, camera, -1));
+        if (weaponNode[0]) {
+            weaponNode[0]->setMaterialFlag(EMF_LIGHTING, false);
+            weaponNode[0]->setPosition(core::vector3df(0.25, -0.6, 0.6));
+            weaponNode[0]->setRotation(core::vector3df(0, -180, 0));
+            weaponNode[0]->setAnimationSpeed(200);
+            weaponNode[0]->setFrameLoop(0, 0);
+            weaponNode[0]->setMaterialTexture(0, driver->getTexture("Models/Axe/axe.png"));
+            weaponNode[0]->setVisible(true);
+        }
+
+        weaponNode.push_back(smgr->addAnimatedMeshSceneNode(longbow, camera, -1));
+        if (weaponNode[1]) {
+            weaponNode[1]->setMaterialFlag(EMF_LIGHTING, false);
+            weaponNode[1]->setPosition(core::vector3df(0.25, -0.3, 0.75));
+            weaponNode[1]->setRotation(core::vector3df(0, -180, 0));
+            weaponNode[1]->setAnimationSpeed(200);
+            weaponNode[1]->setFrameLoop(0, 0);
+            weaponNode[1]->setLoopMode(false);
+            weaponNode[1]->setMaterialTexture(0, driver->getTexture("Models/Longbow/longbow.png"));
+            weaponNode[1]->setVisible(false);
         }
     }
 
@@ -164,7 +177,14 @@ public:
     ICameraSceneNode* camera;
     ISceneNodeAnimatorCollisionResponse* cameraCollision;
 
-    IAnimatedMeshSceneNode* axeNode;
+    vector<IAnimatedMeshSceneNode*> weaponNode;
+    vector<IMeshSceneNode*> arrowNode;
+
+    IAnimatedMesh* axe;
+    IAnimatedMesh* longbow;
+    IMesh* longbow_arrow;
+
+    int weaponId = 0;
 
     Map() {
 
