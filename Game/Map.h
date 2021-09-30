@@ -35,8 +35,6 @@ private:
 
     int id;
 
-    vector<GameObject> objects;
-
     void setupCamera() {
         SKeyMap keyMap[10];
         keyMap[0].Action = EKA_MOVE_FORWARD;
@@ -92,34 +90,35 @@ private:
         case 0:
             for(int x = 0; x < 40; x++) {
                 for(int y = 0; y < 40; y++) {
-                    objects.push_back(GameObject(GameObject::GRASS, smgr->addMeshSceneNode(grass, 0, -1, vector3df(0 + (x * 2), 0, 0 + (y * 2)), vector3df(0, rand() % 360, 0))));
+                    objects.push_back(GameObject(this->smgr, GameObject::GRASS, smgr->addMeshSceneNode(grass, 0, -1, vector3df(0 + (x * 2), 0, 0 + (y * 2)), vector3df(0, rand() % 360, 0))));
                 }
             }
 
             for(int x = 0; x < 20; x++) {
                 for(int y = 0; y < 20; y++) {
-                    objects.push_back(GameObject(GameObject::TREE, smgr->addMeshSceneNode(tree, 0, -1, vector3df(0 + (x * 10), 0, 0 + (y * 10)), vector3df(0, rand() % 360, 0))));
+                    objects.push_back(GameObject(this->smgr, GameObject::TREE, smgr->addMeshSceneNode(tree, 0, -1, vector3df(0 + (x * 10), 0, 0 + (y * 10)), vector3df(0, rand() % 360, 0))));
                 }
             }
             for(int x = 0; x < 20; x++) {
                 for(int y = 0; y < 20; y++) {
-                    objects.push_back(GameObject(GameObject::GROUND, smgr->addMeshSceneNode(ground, 0, -1, vector3df(0 + (x * 10), 0, 0 + (y * 10)), vector3df(0, 0, 0))));
+                    objects.push_back(GameObject(this->smgr, GameObject::GROUND, smgr->addMeshSceneNode(ground, 0, -1, vector3df(0 + (x * 10), 0, 0 + (y * 10)), vector3df(0, 0, 0))));
                 }
             }
             for(int x = 0; x < 18; x++) {
                 for(int y = 0; y < 18; y++) {
-                    objects.push_back(GameObject(GameObject::STONE, smgr->addMeshSceneNode(stone, 0, -1, vector3df(5 + (x * 10), 0, 5 + (y * 10)), vector3df(0, 0, 0))));
+                    objects.push_back(GameObject(this->smgr, GameObject::STONE, smgr->addMeshSceneNode(stone, 0, -1, vector3df(5 + (x * 10), 0, 5 + (y * 10)), vector3df(0, 0, 0))));
                 }
             }
-            objects.push_back(GameObject(GameObject::HILL, smgr->addMeshSceneNode(hill, 0, -1, vector3df(-35, 0, 15), vector3df(0, 0, 0))));
-            objects.push_back(GameObject(GameObject::HILL, smgr->addMeshSceneNode(hill, 0, -1, vector3df(-35, 0, 75), vector3df(0, 0, 0))));
+            objects.push_back(GameObject(this->smgr, GameObject::HILL, smgr->addMeshSceneNode(hill, 0, -1, vector3df(-35, 0, 15), vector3df(0, 0, 0))));
+            objects.push_back(GameObject(this->smgr, GameObject::HILL, smgr->addMeshSceneNode(hill, 0, -1, vector3df(-35, 0, 75), vector3df(0, 0, 0))));
             break;
         case 1:
-            for(int x = 0; x < 20; x++) {
-                for(int y = 0; y < 20; y++) {
-                    objects.push_back(GameObject(GameObject::HILL, smgr->addMeshSceneNode(hill, 0, -1, vector3df(0 + (x * 10), 0, 0 + (y * 10)), vector3df(0, 0, 0))));
+            for(int x = 0; x < 2; x++) {
+                for(int y = 0; y < 2; y++) {
+                    objects.push_back(GameObject(this->smgr, GameObject::GROUND, smgr->addMeshSceneNode(ground, 0, -1, vector3df(0 + (x * 10), 0, 0 + (y * 10)), vector3df(0, 0, 0))));
                 }
             }
+            objects.push_back(GameObject(this->smgr, GameObject::TREE, smgr->addMeshSceneNode(tree, 0, -1, vector3df(0, 0, 0), vector3df(0, 0, 0))));
             break;
         default:
             break;
@@ -128,8 +127,10 @@ private:
         for(int i = 0; i < objects.size(); i++) {
             if(objects[i].node) {
                 objects[i].node->setMaterialFlag(EMF_LIGHTING, false);
-                if(objects[i].id != GameObject::GRASS)
-                    world->addTriangleSelector(smgr->createOctreeTriangleSelector(objects[i].node->getMesh(), objects[i].node));
+                if(objects[i].id != GameObject::GRASS) {
+                    objects[i].collision = smgr->createTriangleSelector(objects[i].node->getMesh(), objects[i].node);
+                    world->addTriangleSelector(objects[i].collision);
+                }
             }
         }
 
@@ -164,6 +165,8 @@ public:
 
     ICameraSceneNode* camera;
     ISceneNodeAnimatorCollisionResponse* cameraCollision;
+
+    vector<GameObject> objects;
 
     vector<Weapon> weapons;
     vector<ArrowBolt> arrowbolts;

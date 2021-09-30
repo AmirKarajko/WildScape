@@ -141,8 +141,18 @@ public:
                 if(!actionButtonPressed) {
                     switch(map.weaponId) {
                     case 0:
-                        if(map.weapons[0].node->isVisible())
+                        if(map.weapons[0].node->isVisible()) {
                             map.weapons[0].node->setFrameLoop(0, 200);
+                            for(int i = 0; i < map.objects.size(); i++) {
+                                if(!map.objects[i].destroy && map.objects[i].id == GameObject::TREE) {
+                                    if(map.camera->getPosition().X + 5 >= map.objects[i].node->getPosition().X && map.camera->getPosition().X <= map.objects[i].node->getPosition().X + 5
+                                    && map.camera->getPosition().Y + 5 >= map.objects[i].node->getPosition().Y && map.camera->getPosition().Y <= map.objects[i].node->getPosition().Y + 5
+                                    && map.camera->getPosition().Z + 5 >= map.objects[i].node->getPosition().Z && map.camera->getPosition().Z <= map.objects[i].node->getPosition().Z + 5) {
+                                        map.objects[i].destroy = true;
+                                    }
+                                }
+                            }
+                        }
                         break;
                     case 1:
                         if(map.weapons[1].node->isVisible()) {
@@ -176,6 +186,14 @@ public:
                         map.arrowbolts.erase(map.arrowbolts.begin() + i);
                     }
                 }
+            }
+        }
+
+        for(int i = 0; i < map.objects.size(); i++) {
+            if(map.objects[i].destroy) {
+                map.world->removeTriangleSelector(map.objects[i].collision);
+                map.objects[i].node->remove();
+                map.objects.erase(map.objects.begin() + i);
             }
         }
 
