@@ -10,7 +10,7 @@ using namespace video;
 using namespace io;
 using namespace gui;
 
-class GameScreen {
+class GameMenu {
 private:
     IVideoDriver* driver;
 
@@ -18,16 +18,16 @@ private:
 
 public:
     static const int PLAY = 0, PAUSE = 1, EXIT = 2;
-    int id = PLAY;
+    int screen_id = PLAY;
 
     bool playButton = false;
     bool exitButton = false;
 
-    GameScreen() {
+    GameMenu() {
 
     }
 
-    GameScreen(IrrlichtDevice* device, IVideoDriver* driver) {
+    GameMenu(IrrlichtDevice* device, IVideoDriver* driver) {
         this->driver = driver;
 
         IGUIEnvironment* guienv = device->getGUIEnvironment();
