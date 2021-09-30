@@ -5,6 +5,7 @@
 #include <irrlicht.h>
 #include "GameEventReceiver.h"
 #include "GameScreen.h"
+#include "Map.h"
 
 using namespace std;
 
@@ -14,8 +15,6 @@ using namespace scene;
 using namespace video;
 using namespace io;
 using namespace gui;
-
-#include "Map.h"
 
 class GameContext {
 private:
@@ -30,17 +29,6 @@ private:
 	GameScreen* gameScreen;
 
 	Map map;
-
-	virtual vector3df MoveOnItsRotation(IMeshSceneNode* node)
-	{
-		if (node)
-		{
-			matrix4 mat = node->getRelativeTransformation();
-			vector3df in(mat[8],mat[9],mat[10]);
-			in.normalize();
-			return in;
-		} else return vector3df(0,0,0);
-	}
 
 public:
     IGUIEnvironment* guienv;
@@ -138,13 +126,13 @@ public:
         }
 
         if(eventReceiver->isKeyDown(KEY_KEY_1)) {
-            map.weaponNode[0]->setVisible(true);
-            map.weaponNode[1]->setVisible(false);
+            map.weapons[0].node->setVisible(true);
+            map.weapons[1].node->setVisible(false);
             map.weaponId = 0;
         }
         if(eventReceiver->isKeyDown(KEY_KEY_2)) {
-            map.weaponNode[0]->setVisible(false);
-            map.weaponNode[1]->setVisible(true);
+            map.weapons[0].node->setVisible(false);
+            map.weapons[1].node->setVisible(true);
             map.weaponId = 1;
         }
 
@@ -153,13 +141,13 @@ public:
                 if(!actionButtonPressed) {
                     switch(map.weaponId) {
                     case 0:
-                        if(map.weaponNode[0]->isVisible())
-                            map.weaponNode[0]->setFrameLoop(0, 200);
+                        if(map.weapons[0].node->isVisible())
+                            map.weapons[0].node->setFrameLoop(0, 200);
                         break;
                     case 1:
-                        if(map.weaponNode[1]->isVisible()) {
-                            map.arrowNode.push_back(smgr->addMeshSceneNode(map.longbow_arrow, 0, -1, vector3df(map.camera->getPosition().X, map.camera->getPosition().Y - 0.2, map.camera->getPosition().Z), map.camera->getRotation()));
-                            map.weaponNode[1]->setFrameLoop(0, 200);
+                        if(map.weapons[1].node->isVisible()) {
+                            map.arrowbolts.push_back(ArrowBolt(this->smgr, smgr->addMeshSceneNode(map.longbow_arrowbolt, 0, -1, vector3df(map.camera->getPosition().X, map.camera->getPosition().Y - 0.2, map.camera->getPosition().Z), map.camera->getRotation()), map.world));
+                            map.weapons[1].node->setFrameLoop(0, 200);
                         }
                         break;
                     default:
@@ -169,14 +157,25 @@ public:
                 }
         }
         else {
-            map.weaponNode[0]->setFrameLoop(0, 0);
-            map.weaponNode[1]->setFrameLoop(0, 0);
+            map.weapons[0].node->setFrameLoop(0, 0);
+            map.weapons[0].node->setFrameLoop(0, 0);
             actionButtonPressed = false;
         }
 
-        for(int i = 0; i < map.arrowNode.size(); i++) {
-            if(map.arrowNode[i]) {
-                map.arrowNode[i]->setPosition(map.arrowNode[i]->getPosition() + MoveOnItsRotation(map.arrowNode[i]) * 0.2);
+        for(int i = 0; i < map.arrowbolts.size(); i++) {
+            if(map.arrowbolts[i].node) {
+                if(!map.arrowbolts[i].remove) {
+                    map.arrowbolts[i].update();
+                }
+                else {
+                    if(map.arrowbolts[i].removeCounter < 150) {
+                        map.arrowbolts[i].removeCounter++;
+                    }
+                    else {
+                        map.arrowbolts[i].node->remove();
+                        map.arrowbolts.erase(map.arrowbolts.begin() + i);
+                    }
+                }
             }
         }
 
