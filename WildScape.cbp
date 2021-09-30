@@ -41,11 +41,13 @@
 			<Add library="gdi32" />
 			<Add directory="irrlicht-1.8.4/lib/Win32-gcc" />
 		</Linker>
+		<Unit filename="Game/ArrowBolt.h" />
 		<Unit filename="Game/GameContext.h" />
 		<Unit filename="Game/GameEventReceiver.h" />
 		<Unit filename="Game/GameObject.h" />
 		<Unit filename="Game/GameScreen.h" />
 		<Unit filename="Game/Map.h" />
+		<Unit filename="Game/Weapon.h" />
 		<Unit filename="Main.cpp" />
 		<Extensions>
 			<lib_finder disable_auto="1" />

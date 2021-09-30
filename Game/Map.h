@@ -1,8 +1,19 @@
 #ifndef MAP_H
 #define MAP_H
 
+using namespace std;
+
+using namespace irr;
+using namespace core;
+using namespace scene;
+using namespace video;
+using namespace io;
+using namespace gui;
+
 #include <vector>
 #include "GameObject.h"
+#include "ArrowBolt.h"
+#include "Weapon.h"
 
 #include <time.h>
 
@@ -13,8 +24,6 @@ private:
     ICameraSceneNode* getCamera() {
 		return this->camera;
 	}
-
-	IMetaTriangleSelector* world;
 
     ISceneManager* smgr;
 
@@ -67,46 +76,48 @@ private:
 
         setupCamera();
 
+        // Objects
         tree = smgr->getMesh("Models/Tree/tree.obj");
         ground = smgr->getMesh("Models/Ground/ground.obj");
         stone = smgr->getMesh("Models/Stone/stone.obj");
         grass = smgr->getMesh("Models/Grass/grass.obj");
         hill = smgr->getMesh("Models/Hill/hill.obj");
 
+        // Weapons
         axe = smgr->getMesh("Models/Axe/axe.md2");
         longbow = smgr->getMesh("Models/Longbow/longbow.md2");
-        longbow_arrow = smgr->getMesh("Models/Longbow/longbow_arrow.obj");
+        longbow_arrowbolt = smgr->getMesh("Models/Longbow/longbow_arrow.obj");
 
         switch(id) {
         case 0:
             for(int x = 0; x < 40; x++) {
                 for(int y = 0; y < 40; y++) {
-                    objects.push_back(GameObject(GameObject::GRASS, vector3df(0 + (x * 2), 0, 0 + (y * 2)), vector3df(0, rand() % 360, 0)));
+                    objects.push_back(GameObject(GameObject::GRASS, smgr->addMeshSceneNode(grass, 0, -1, vector3df(0 + (x * 2), 0, 0 + (y * 2)), vector3df(0, rand() % 360, 0))));
                 }
             }
 
             for(int x = 0; x < 20; x++) {
                 for(int y = 0; y < 20; y++) {
-                    objects.push_back(GameObject(GameObject::TREE, vector3df(0 + (x * 10), 0, 0 + (y * 10)), vector3df(0, rand() % 360, 0)));
+                    objects.push_back(GameObject(GameObject::TREE, smgr->addMeshSceneNode(tree, 0, -1, vector3df(0 + (x * 10), 0, 0 + (y * 10)), vector3df(0, rand() % 360, 0))));
                 }
             }
             for(int x = 0; x < 20; x++) {
                 for(int y = 0; y < 20; y++) {
-                    objects.push_back(GameObject(GameObject::GROUND, vector3df(0 + (x * 10), 0, 0 + (y * 10)), vector3df(0, 0, 0)));
+                    objects.push_back(GameObject(GameObject::GROUND, smgr->addMeshSceneNode(ground, 0, -1, vector3df(0 + (x * 10), 0, 0 + (y * 10)), vector3df(0, 0, 0))));
                 }
             }
             for(int x = 0; x < 18; x++) {
                 for(int y = 0; y < 18; y++) {
-                    objects.push_back(GameObject(GameObject::STONE, vector3df(5 + (x * 10), 0, 5 + (y * 10)), vector3df(0, 0, 0)));
+                    objects.push_back(GameObject(GameObject::STONE, smgr->addMeshSceneNode(stone, 0, -1, vector3df(5 + (x * 10), 0, 5 + (y * 10)), vector3df(0, 0, 0))));
                 }
             }
-            objects.push_back(GameObject(GameObject::HILL, vector3df(-35, 0, 15), vector3df(0, 0, 0)));
-            objects.push_back(GameObject(GameObject::HILL, vector3df(-35, 0, 75), vector3df(0, 0, 0)));
+            objects.push_back(GameObject(GameObject::HILL, smgr->addMeshSceneNode(hill, 0, -1, vector3df(-35, 0, 15), vector3df(0, 0, 0))));
+            objects.push_back(GameObject(GameObject::HILL, smgr->addMeshSceneNode(hill, 0, -1, vector3df(-35, 0, 75), vector3df(0, 0, 0))));
             break;
         case 1:
             for(int x = 0; x < 20; x++) {
                 for(int y = 0; y < 20; y++) {
-                    objects.push_back(GameObject(GameObject::GROUND, vector3df(0 + (x * 10), 0, 0 + (y * 10)), vector3df(0, 0, 0)));
+                    objects.push_back(GameObject(GameObject::HILL, smgr->addMeshSceneNode(hill, 0, -1, vector3df(0 + (x * 10), 0, 0 + (y * 10)), vector3df(0, 0, 0))));
                 }
             }
             break;
@@ -115,31 +126,8 @@ private:
         }
 
         for(int i = 0; i < objects.size(); i++) {
-            switch(objects[i].id) {
-            case GameObject::TREE:
-                objects[i].node = smgr->addMeshSceneNode(tree);
-                break;
-            case GameObject::GROUND:
-                objects[i].node = smgr->addMeshSceneNode(ground);
-                break;
-            case GameObject::STONE:
-                objects[i].node = smgr->addMeshSceneNode(stone);
-                break;
-            case GameObject::GRASS:
-                objects[i].node = smgr->addMeshSceneNode(grass);
-                break;
-            case GameObject::HILL:
-                objects[i].node = smgr->addMeshSceneNode(hill);
-                break;
-            default:
-                break;
-            }
-
             if(objects[i].node) {
                 objects[i].node->setMaterialFlag(EMF_LIGHTING, false);
-                objects[i].node->setPosition(objects[i].position);
-                objects[i].node->setRotation(objects[i].rotation);
-
                 if(objects[i].id != GameObject::GRASS)
                     world->addTriangleSelector(smgr->createOctreeTriangleSelector(objects[i].node->getMesh(), objects[i].node));
             }
@@ -149,40 +137,40 @@ private:
         camera->addAnimator(cameraCollision);
         cameraCollision->drop();
 
-        weaponNode.push_back(smgr->addAnimatedMeshSceneNode(axe, camera, -1));
-        if (weaponNode[0]) {
-            weaponNode[0]->setMaterialFlag(EMF_LIGHTING, false);
-            weaponNode[0]->setPosition(core::vector3df(0.25, -0.6, 0.6));
-            weaponNode[0]->setRotation(core::vector3df(0, -180, 0));
-            weaponNode[0]->setAnimationSpeed(200);
-            weaponNode[0]->setFrameLoop(0, 0);
-            weaponNode[0]->setMaterialTexture(0, driver->getTexture("Models/Axe/axe.png"));
-            weaponNode[0]->setVisible(true);
-        }
+        // Axe
+        weapons.push_back(Weapon(this->smgr, smgr->addAnimatedMeshSceneNode(axe, camera, -1)));
+        weapons[0].node->setMaterialFlag(EMF_LIGHTING, false);
+        weapons[0].node->setPosition(core::vector3df(0.25, -0.6, 0.6));
+        weapons[0].node->setRotation(core::vector3df(0, -180, 0));
+        weapons[0].node->setAnimationSpeed(200);
+        weapons[0].node->setFrameLoop(0, 0);
+        weapons[0].node->setMaterialTexture(0, driver->getTexture("Models/Axe/axe.png"));
+        weapons[0].node->setVisible(true);
 
-        weaponNode.push_back(smgr->addAnimatedMeshSceneNode(longbow, camera, -1));
-        if (weaponNode[1]) {
-            weaponNode[1]->setMaterialFlag(EMF_LIGHTING, false);
-            weaponNode[1]->setPosition(core::vector3df(0.25, -0.3, 0.75));
-            weaponNode[1]->setRotation(core::vector3df(0, -180, 0));
-            weaponNode[1]->setAnimationSpeed(200);
-            weaponNode[1]->setFrameLoop(0, 0);
-            weaponNode[1]->setLoopMode(false);
-            weaponNode[1]->setMaterialTexture(0, driver->getTexture("Models/Longbow/longbow.png"));
-            weaponNode[1]->setVisible(false);
-        }
+        // Longbow
+        weapons.push_back(Weapon(this->smgr, smgr->addAnimatedMeshSceneNode(longbow, camera, -1)));
+        weapons[1].node->setMaterialFlag(EMF_LIGHTING, false);
+        weapons[1].node->setPosition(core::vector3df(0.25, -0.3, 0.75));
+        weapons[1].node->setRotation(core::vector3df(0, -180, 0));
+        weapons[1].node->setAnimationSpeed(200);
+        weapons[1].node->setFrameLoop(0, 0);
+        weapons[1].node->setLoopMode(false);
+        weapons[1].node->setMaterialTexture(0, driver->getTexture("Models/Longbow/longbow.png"));
+        weapons[1].node->setVisible(false);
     }
 
 public:
+    IMetaTriangleSelector* world;
+
     ICameraSceneNode* camera;
     ISceneNodeAnimatorCollisionResponse* cameraCollision;
 
-    vector<IAnimatedMeshSceneNode*> weaponNode;
-    vector<IMeshSceneNode*> arrowNode;
+    vector<Weapon> weapons;
+    vector<ArrowBolt> arrowbolts;
 
     IAnimatedMesh* axe;
     IAnimatedMesh* longbow;
-    IMesh* longbow_arrow;
+    IMesh* longbow_arrowbolt;
 
     int weaponId = 0;
 
