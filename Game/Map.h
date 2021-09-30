@@ -14,6 +14,7 @@ using namespace gui;
 #include "GameObject.h"
 #include "ArrowBolt.h"
 #include "Weapon.h"
+#include "Player.h"
 
 #include <time.h>
 
@@ -22,7 +23,7 @@ private:
     IVideoDriver* driver;
 
     ICameraSceneNode* getCamera() {
-		return this->camera;
+		return this->player.camera;
 	}
 
     ISceneManager* smgr;
@@ -63,10 +64,10 @@ private:
         //keyMap[9].Action = EKA_CROUCH;
         //keyMap[9].KeyCode = KEY_KEY_C;
 
-        camera = smgr->addCameraSceneNodeFPS(0, 100.0f, 0.01f, -1, keyMap, 10, false, 0.6f);
-        camera->setPosition(vector3df(0, 10, 5));
-		camera->setNearValue(1.0f);
-		camera->setFarValue(40.0f);
+        player = Player(this->smgr, smgr->addCameraSceneNodeFPS(0, 100.0f, 0.01f, -1, keyMap, 10, false, 0.6f));
+        player.camera->setPosition(vector3df(0, 10, 5));
+		player.camera->setNearValue(1.0f);
+		player.camera->setFarValue(40.0f);
     }
 
     void load(int id) {
@@ -134,12 +135,10 @@ private:
             }
         }
 
-        cameraCollision = smgr->createCollisionResponseAnimator(world, camera, vector3df(0.5f, 2, 0.5f), vector3df(0, -5.0f, 0));
-        camera->addAnimator(cameraCollision);
-        cameraCollision->drop();
+        player.addCollision(this->smgr, this->world);
 
         // Axe
-        weapons.push_back(Weapon(this->smgr, smgr->addAnimatedMeshSceneNode(axe, camera, -1)));
+        weapons.push_back(Weapon(this->smgr, smgr->addAnimatedMeshSceneNode(axe, player.camera, -1)));
         weapons[0].node->setMaterialFlag(EMF_LIGHTING, false);
         weapons[0].node->setPosition(core::vector3df(0.25, -0.6, 0.6));
         weapons[0].node->setRotation(core::vector3df(0, -180, 0));
@@ -149,7 +148,7 @@ private:
         weapons[0].node->setVisible(true);
 
         // Longbow
-        weapons.push_back(Weapon(this->smgr, smgr->addAnimatedMeshSceneNode(longbow, camera, -1)));
+        weapons.push_back(Weapon(this->smgr, smgr->addAnimatedMeshSceneNode(longbow, player.camera, -1)));
         weapons[1].node->setMaterialFlag(EMF_LIGHTING, false);
         weapons[1].node->setPosition(core::vector3df(0.25, -0.3, 0.75));
         weapons[1].node->setRotation(core::vector3df(0, -180, 0));
@@ -163,9 +162,6 @@ private:
 public:
     IMetaTriangleSelector* world;
 
-    ICameraSceneNode* camera;
-    ISceneNodeAnimatorCollisionResponse* cameraCollision;
-
     vector<GameObject> objects;
 
     vector<Weapon> weapons;
@@ -176,6 +172,8 @@ public:
     IMesh* longbow_arrowbolt;
 
     int weaponId = 0;
+
+    Player player;
 
     Map() {
 

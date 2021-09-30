@@ -4,7 +4,7 @@
 
 #include <irrlicht.h>
 
-#include "GameScreen.h"
+#include "GameMenu.h"
 
 using namespace irr;
 using namespace core;
@@ -23,21 +23,15 @@ public:
 			KeyIsDown[event.KeyInput.Key] = event.KeyInput.PressedDown;
 		}
 
-		/*if (event.EventType == EET_KEY_INPUT_EVENT
-			&& event.KeyInput.Key == KEY_F10
-			&& !event.KeyInput.PressedDown) {
-			gameScreen->toggleOpen();
-		}*/
-
 		if (event.EventType == EET_GUI_EVENT) {
 			if (event.GUIEvent.EventType == EGET_BUTTON_CLICKED) {
 				s32 id = event.GUIEvent.Caller->getID();
 				switch (id) {
 				case 500:
-				    gameScreen->playButton = true;
+				    gameMenu->playButton = true;
 					return true;
 				case 501:
-				    gameScreen->exitButton = true;
+				    gameMenu->exitButton = true;
 					return true;
 				default:
 					break;
@@ -73,8 +67,8 @@ public:
 		return KeyIsDown[keyCode];
 	}
 
-	GameEventReceiver(GameScreen* gameScreen) {
-		this->gameScreen = gameScreen;
+	GameEventReceiver(GameMenu* gameMenu) {
+		this->gameMenu = gameMenu;
 
 		for (u32 i = 0; i < KEY_KEY_CODES_COUNT; i++) {
 			KeyIsDown[i] = false;
@@ -82,7 +76,7 @@ public:
 	}
 
 private:
-	GameScreen* gameScreen;
+	GameMenu* gameMenu;
 	bool KeyIsDown[KEY_KEY_CODES_COUNT];
 };
 
