@@ -42,6 +42,7 @@
 			<Add directory="irrlicht-1.8.4/lib/Win32-gcc" />
 		</Linker>
 		<Unit filename="Game/ArrowBolt.h" />
+		<Unit filename="Game/ComputerPlayer.h" />
 		<Unit filename="Game/GameContext.h" />
 		<Unit filename="Game/GameEventReceiver.h" />
 		<Unit filename="Game/GameMenu.h" />
