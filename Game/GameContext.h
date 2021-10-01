@@ -95,6 +95,7 @@ public:
 
 		switch(gameMenu->screen_id) {
         case GameMenu::PLAY:
+            // Switch Weapon
             if(eventReceiver->isKeyDown(KEY_KEY_1)) {
                 map.weapons[0].node->setVisible(true);
                 map.weapons[1].node->setVisible(false);
@@ -105,6 +106,8 @@ public:
                 map.weapons[1].node->setVisible(true);
                 map.weaponId = 1;
             }
+
+            // Action on Left Click
             if(eventReceiver->MouseState.leftButtonDown) {
                 if(!actionButtonPressed) {
                     switch(map.weaponId) {
@@ -112,12 +115,15 @@ public:
                         if(map.weapons[0].node->isVisible()) {
                             map.weapons[0].node->setFrameLoop(0, 200);
                             for(int i = 0; i < map.objects.size(); i++) {
-                                if(!map.objects[i].destroy && map.objects[i].id == GameObject::TREE) {
-                                    if(map.player.camera->getPosition().X + 5 >= map.objects[i].node->getPosition().X && map.player.camera->getPosition().X <= map.objects[i].node->getPosition().X + 5
-                                    && map.player.camera->getPosition().Y + 5 >= map.objects[i].node->getPosition().Y && map.player.camera->getPosition().Y <= map.objects[i].node->getPosition().Y + 5
-                                    && map.player.camera->getPosition().Z + 5 >= map.objects[i].node->getPosition().Z && map.player.camera->getPosition().Z <= map.objects[i].node->getPosition().Z + 5) {
-                                        map.objects[i].destroy = true;
+                                if(map.objects[i].id == GameObject::TREE) {
+                                    if(map.objects[i].PlayerCollision(map.player)) {
+                                        map.objects[i].health = 0;
                                     }
+                                }
+                            }
+                            for(int j = 0; j < map.computerplayers.size(); j++) {
+                                if(map.computerplayers[j].PlayerCollision(map.player)) {
+                                    map.computerplayers[j].health--;
                                 }
                             }
                         }
@@ -140,10 +146,18 @@ public:
                 actionButtonPressed = false;
             }
 
+            // Update Arrow Bolts
             for(int i = 0; i < map.arrowbolts.size(); i++) {
                 if(map.arrowbolts[i].node) {
                     if(!map.arrowbolts[i].remove) {
                         map.arrowbolts[i].update();
+
+                        for(int j = 0; j < map.computerplayers.size(); j++) {
+                            if(map.computerplayers[j].ArrowBoltCollision(map.arrowbolts[i])) {
+                                map.computerplayers[j].health--;
+                                map.arrowbolts[i].remove = true;
+                            }
+                        }
                     }
                     else {
                         if(map.arrowbolts[i].removeCounter < 150) {
@@ -157,14 +171,30 @@ public:
                 }
             }
 
+            // Update Objects
             for(int i = 0; i < map.objects.size(); i++) {
-                if(map.objects[i].destroy) {
+                if(map.objects[i].remove) {
                     map.world->removeTriangleSelector(map.objects[i].collision);
                     map.objects[i].node->remove();
                     map.objects.erase(map.objects.begin() + i);
                 }
+                else {
+                    map.objects[i].update();
+                }
             }
 
+            // Update Computer Players
+            for(int i = 0; i < map.computerplayers.size(); i++) {
+                if(map.computerplayers[i].remove) {
+                    map.computerplayers[i].node->remove();
+                    map.computerplayers.erase(map.computerplayers.begin() + i);
+                }
+                else {
+                    map.computerplayers[i].update();
+                }
+            }
+
+            // Jump
             if(eventReceiver->isKeyDown(KEY_SPACE)) {
                 if(!jumpButtonPressed) {
                     if(!map.player.cameraCollision->isFalling())
@@ -184,6 +214,7 @@ public:
             break;
 		}
 
+		// Show/Hide Menu
 		if(eventReceiver->isKeyDown(KEY_ESCAPE)) {
             if(!escapeButtonPressed) {
                 if(gameMenu->screen_id == GameMenu::PLAY) {

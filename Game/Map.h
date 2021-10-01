@@ -11,10 +11,11 @@ using namespace io;
 using namespace gui;
 
 #include <vector>
-#include "GameObject.h"
 #include "ArrowBolt.h"
 #include "Weapon.h"
 #include "Player.h"
+#include "ComputerPlayer.h"
+#include "GameObject.h"
 
 #include <time.h>
 
@@ -33,6 +34,8 @@ private:
     IMesh* stone;
     IMesh* grass;
     IMesh* hill;
+
+    IAnimatedMesh* horse;
 
     int id;
 
@@ -82,6 +85,9 @@ private:
         grass = smgr->getMesh("Models/Grass/grass.obj");
         hill = smgr->getMesh("Models/Hill/hill.obj");
 
+        // Computer Players
+        horse = smgr->getMesh("Models/Horse/horse.md2");
+
         // Weapons
         axe = smgr->getMesh("Models/Axe/axe.md2");
         longbow = smgr->getMesh("Models/Longbow/longbow.md2");
@@ -112,6 +118,13 @@ private:
             }
             objects.push_back(GameObject(this->smgr, GameObject::HILL, smgr->addMeshSceneNode(hill, 0, -1, vector3df(-35, 0, 15), vector3df(0, 0, 0))));
             objects.push_back(GameObject(this->smgr, GameObject::HILL, smgr->addMeshSceneNode(hill, 0, -1, vector3df(-35, 0, 75), vector3df(0, 0, 0))));
+
+            for(int x = 0; x < 5; x++) {
+                computerplayers.push_back(ComputerPlayer(this->smgr, smgr->addAnimatedMeshSceneNode(horse, 0, -1, vector3df(0, 0, 5 + (x * 10)), vector3df(0, rand() % 360, 0))));
+                computerplayers[x].node->setMaterialFlag(EMF_LIGHTING, false);
+                computerplayers[x].node->setMaterialTexture(0, driver->getTexture("Models/Horse/horse.png"));
+            }
+
             break;
         case 1:
             for(int x = 0; x < 2; x++) {
@@ -163,6 +176,8 @@ public:
     IMetaTriangleSelector* world;
 
     vector<GameObject> objects;
+
+    vector<ComputerPlayer> computerplayers;
 
     vector<Weapon> weapons;
     vector<ArrowBolt> arrowbolts;
