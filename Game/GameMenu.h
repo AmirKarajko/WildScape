@@ -16,12 +16,16 @@ private:
 
     IGUIWindow* window;
 
-public:
-    static const int PLAY = 0, PAUSE = 1, EXIT = 2;
-    int screen_id = PLAY;
+    IGUIEnvironment* guienv;
 
-    bool playButton = false;
-    bool exitButton = false;
+    IGUIButton* playGUIButton;
+    IGUIButton* continueGUIButton;
+    IGUIButton* exitGUIButton;
+public:
+    static const int MENU = 0, NEWGAME = 1, GAME = 2, PAUSE = 3, EXIT = 4;
+    int screen_id = MENU;
+
+    bool update = false;
 
     GameMenu() {
 
@@ -30,15 +34,60 @@ public:
     GameMenu(IrrlichtDevice* device, IVideoDriver* driver) {
         this->driver = driver;
 
-        IGUIEnvironment* guienv = device->getGUIEnvironment();
+        guienv = device->getGUIEnvironment();
 
-        this->window = guienv->addWindow(rect<s32>(350 + 100, 250 + 100, 350 + 220, 250 + 200), false, L"WildScape");
-        this->window->setVisible(false);
+        update = true;
+        updateButtons(screen_id);
+    }
 
-        guienv->addButton(rect<s32>(10, 30, 110, 55), this->window, 500, L"Play");
-        guienv->addButton(rect<s32>(10, 65, 110, 90), this->window, 501, L"Exit");
+    void deleteButtons() {
+        if(playGUIButton)
+            playGUIButton->remove();
+        if(continueGUIButton)
+            continueGUIButton->remove();
+        if(exitGUIButton)
+            exitGUIButton->remove();
+        if(this->window)
+            this->window->remove();
+    }
 
-        this->window->getCloseButton()->setVisible(false);
+    void updateButtons(int screen_id) {
+        if(update) {
+            switch(screen_id) {
+            case MENU:
+                deleteButtons();
+
+                this->window = guienv->addWindow(rect<s32>(350 + 100, 250 + 100, 350 + 220, 250 + 200), false, L"WildScape");
+                this->window->setVisible(true);
+                this->window->getCloseButton()->setVisible(false);
+
+                playGUIButton = guienv->addButton(rect<s32>(10, 30, 110, 55), this->window, 500, L"New Game");
+                exitGUIButton = guienv->addButton(rect<s32>(10, 65, 110, 90), this->window, 502, L"Exit");
+                break;
+            case NEWGAME:
+                deleteButtons();
+
+                this->window = guienv->addWindow(rect<s32>(350 + 100, 250 + 100, 350 + 220, 250 + 250), false, L"WildScape");
+                this->window->setVisible(false);
+                this->window->getCloseButton()->setVisible(false);
+
+                playGUIButton = guienv->addButton(rect<s32>(10, 30, 110, 55), this->window, 500, L"New Game");
+                continueGUIButton = guienv->addButton(rect<s32>(10, 65, 110, 90), this->window, 501, L"Continue");
+                exitGUIButton = guienv->addButton(rect<s32>(10, 100, 110, 125), this->window, 502, L"Exit");
+                break;
+            case GAME:
+                toggleOpen();
+                break;
+            case PAUSE:
+                toggleOpen();
+                break;
+            case EXIT:
+                break;
+            default:
+                break;
+            }
+            update = false;
+        }
     }
 
     bool isOpen() {
