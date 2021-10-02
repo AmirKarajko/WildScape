@@ -16,8 +16,6 @@ int main() {
 
     IVideoDriver* driver = device->getVideoDriver();
 
-    device->getCursorControl()->setVisible(false);
-
     GameContext context;
     context.setDevice(device);
     context.setDriver(driver);

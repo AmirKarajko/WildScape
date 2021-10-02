@@ -10,18 +10,17 @@ public:
     IMetaTriangleSelector* world;
 
     bool remove = false;
+
     int removeCounter = 0;
     int counterDistance = 0;
 
-    virtual vector3df MoveOnItsRotation(IMeshSceneNode* node)
-	{
-		if (node)
-		{
+    virtual vector3df MoveOnItsRotation(IMeshSceneNode* node) {
+		if (node) {
 			matrix4 mat = node->getRelativeTransformation();
-			vector3df in(mat[8],mat[9],mat[10]);
+			vector3df in(mat[8], mat[9], mat[10]);
 			in.normalize();
 			return in;
-		} else return vector3df(0,0,0);
+		} else return vector3df(0, 0, 0);
 	}
 
     ArrowBolt(ISceneManager* smgr, IMeshSceneNode* node, IMetaTriangleSelector* world) {

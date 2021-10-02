@@ -74,6 +74,15 @@ private:
     }
 
     void load(int id) {
+        ISceneNode* skybox = smgr->addSkyBoxSceneNode(
+            driver->getTexture("Skybox/irrlicht2_up.jpg"),
+            driver->getTexture("Skybox/irrlicht2_dn.jpg"),
+            driver->getTexture("Skybox/irrlicht2_lf.jpg"),
+            driver->getTexture("Skybox/irrlicht2_rt.jpg"),
+            driver->getTexture("Skybox/irrlicht2_ft.jpg"),
+            driver->getTexture("Skybox/irrlicht2_bk.jpg")
+        );
+
         world = smgr->createMetaTriangleSelector();
 
         setupCamera();

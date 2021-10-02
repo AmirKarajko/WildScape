@@ -28,10 +28,23 @@ public:
 				s32 id = event.GUIEvent.Caller->getID();
 				switch (id) {
 				case 500:
-				    gameMenu->playButton = true;
+				    gameMenu->update = true;
+				    gameMenu->screen_id = GameMenu::NEWGAME;
 					return true;
-				case 501:
-				    gameMenu->exitButton = true;
+                case 501:
+				    gameMenu->update = true;
+				    gameMenu->screen_id = GameMenu::GAME;
+					return true;
+				case 502:
+				    gameMenu->update = true;
+				    switch(gameMenu->screen_id) {
+                    case GameMenu::PAUSE:
+                        gameMenu->screen_id = GameMenu::MENU;
+                        break;
+                    case GameMenu::MENU:
+                        gameMenu->screen_id = GameMenu::EXIT;
+                        break;
+				    }
 					return true;
 				default:
 					break;
