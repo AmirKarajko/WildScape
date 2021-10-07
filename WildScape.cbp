@@ -47,6 +47,7 @@
 		<Unit filename="Game/GameEventReceiver.h" />
 		<Unit filename="Game/GameMenu.h" />
 		<Unit filename="Game/GameObject.h" />
+		<Unit filename="Game/Hud.h" />
 		<Unit filename="Game/Map.h" />
 		<Unit filename="Game/Player.h" />
 		<Unit filename="Game/Weapon.h" />
