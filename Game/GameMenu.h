@@ -25,7 +25,7 @@ public:
     static const int MENU = 0, NEWGAME = 1, GAME = 2, PAUSE = 3, EXIT = 4;
     int screen_id = MENU;
 
-    bool update = false;
+    bool update = true;
 
     GameMenu() {
 
@@ -35,9 +35,6 @@ public:
         this->driver = driver;
 
         guienv = device->getGUIEnvironment();
-
-        update = true;
-        updateButtons(screen_id);
     }
 
     void deleteButtons() {

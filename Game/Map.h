@@ -167,7 +167,7 @@ private:
         weapons[0].node->setAnimationSpeed(200);
         weapons[0].node->setFrameLoop(0, 0);
         weapons[0].node->setMaterialTexture(0, driver->getTexture("Models/Axe/axe.png"));
-        weapons[0].node->setVisible(true);
+        weapons[0].node->setVisible(false);
 
         // Longbow
         weapons.push_back(Weapon(this->smgr, smgr->addAnimatedMeshSceneNode(longbow, player.camera, -1)));

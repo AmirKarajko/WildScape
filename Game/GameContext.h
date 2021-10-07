@@ -6,6 +6,7 @@
 #include "GameEventReceiver.h"
 #include "GameMenu.h"
 #include "Map.h"
+#include "Hud.h"
 
 using namespace std;
 
@@ -34,6 +35,8 @@ public:
     IGUIEnvironment* guienv;
 
     IGUIFont* font;
+
+    vector<Hud> gameHud;
 
 	IVideoDriver* getDriver() {
 		return this->driver;
@@ -77,6 +80,21 @@ public:
 		);
 	}
 
+	void clearGame() {
+	    for(int i = 0; i < gameHud.size(); i++)
+            gameHud[i].image->remove();
+        gameHud.clear();
+
+        smgr->clear();
+        smgr->getMeshCache()->clear();
+        smgr->getVideoDriver()->removeAllTextures();
+
+        map.computerplayers.clear();
+        map.objects.clear();
+        map.weapons.clear();
+        map.arrowbolts.clear();
+	}
+
 	void update() {
 		const u32 now = device->getTimer()->getTime();
 		const f32 frameDeltaTime = (f32)(now - then) / 1000.f;
@@ -88,9 +106,7 @@ public:
             case GameMenu::NEWGAME:
                 device->getCursorControl()->setVisible(false);
 
-                smgr->clear();
-                smgr->getMeshCache()->clear();
-                smgr->getVideoDriver()->removeAllTextures();
+                clearGame();
 
                 map = Map(this->smgr, this->driver, 0);
                 map.player.camera->setInputReceiverEnabled(true);
@@ -107,14 +123,7 @@ public:
                     map.player.camera->setInputReceiverEnabled(false);
                 break;
             case GameMenu::MENU:
-                smgr->clear();
-                smgr->getMeshCache()->clear();
-                smgr->getVideoDriver()->removeAllTextures();
-
-                map.computerplayers.clear();
-                map.objects.clear();
-                map.weapons.clear();
-                map.arrowbolts.clear();
+                clearGame();
                 break;
             case GameMenu::EXIT:
                 device->closeDevice();
@@ -150,21 +159,43 @@ public:
             if(gameMenu->screen_id == GameMenu::GAME) {
                 // Switch Weapon
                 if(eventReceiver->isKeyDown(KEY_KEY_1)) {
-                    map.weapons[0].node->setVisible(true);
+                    map.weapons[0].node->setVisible(false);
                     map.weapons[1].node->setVisible(false);
                     map.weaponId = 0;
+
+                    for(int i = 0; i < gameHud.size(); i++)
+                        gameHud[i].image->remove();
+                    gameHud.clear();
                 }
+
                 if(eventReceiver->isKeyDown(KEY_KEY_2)) {
+                    map.weapons[0].node->setVisible(true);
+                    map.weapons[1].node->setVisible(false);
+                    map.weaponId = 1;
+
+                    for(int i = 0; i < gameHud.size(); i++)
+                        gameHud[i].image->remove();
+                    gameHud.clear();
+
+                    gameHud.push_back(Hud(guienv, driver->getTexture("Models/Hud/axe.png"), position2d<s32>(25, 480)));
+                }
+                if(eventReceiver->isKeyDown(KEY_KEY_3)) {
                     map.weapons[0].node->setVisible(false);
                     map.weapons[1].node->setVisible(true);
-                    map.weaponId = 1;
+                    map.weaponId = 2;
+
+                    for(int i = 0; i < gameHud.size(); i++)
+                        gameHud[i].image->remove();
+                    gameHud.clear();
+
+                    gameHud.push_back(Hud(guienv, driver->getTexture("Models/Hud/longbow.png"), position2d<s32>(25, 480)));
                 }
 
                 // Action on Left Click
                 if(eventReceiver->MouseState.leftButtonDown) {
                     if(!actionButtonPressed) {
                         switch(map.weaponId) {
-                        case 0:
+                        case 1:
                             if(map.weapons[0].node->isVisible()) {
                                 map.weapons[0].node->setFrameLoop(0, 200);
                                 for(int i = 0; i < map.objects.size(); i++) {
@@ -181,7 +212,7 @@ public:
                                 }
                             }
                             break;
-                        case 1:
+                        case 2:
                             if(map.weapons[1].node->isVisible()) {
                                 map.arrowbolts.push_back(ArrowBolt(this->smgr, smgr->addMeshSceneNode(map.longbow_arrowbolt, 0, -1, vector3df(map.player.camera->getPosition().X, map.player.camera->getPosition().Y - 0.2, map.player.camera->getPosition().Z), map.player.camera->getRotation()), map.world));
                                 map.arrowbolts[map.arrowbolts.size() - 1].node->setMaterialFlag(EMF_LIGHTING, false);
