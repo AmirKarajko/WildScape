@@ -86,10 +86,7 @@ public:
         gameHud.clear();
 
         smgr->clear();
-        smgr->getMeshCache()->clear();
-        smgr->getVideoDriver()->removeAllTextures();
 
-        map.computerplayers.clear();
         map.weapons.clear();
 	}
 

@@ -82,9 +82,7 @@ private:
             objects.push_back(GameObject(this->smgr, this->driver, GameObject::HILL, vector3df(-35, 0, 75), vector3df(0, 0, 0)));
 
             for(int x = 0; x < 5; x++) {
-                computerplayers.push_back(ComputerPlayer(this->smgr, smgr->addAnimatedMeshSceneNode(horse, 0, -1, vector3df(0, 0, 5 + (x * 10)), vector3df(0, rand() % 360, 0))));
-                computerplayers[x].node->setMaterialFlag(EMF_LIGHTING, false);
-                computerplayers[x].node->setMaterialTexture(0, driver->getTexture("Models/Horse/horse.png"));
+                computerplayers.push_back(ComputerPlayer(this->smgr, this->driver, vector3df(0, 0, 5 + (x * 10)), vector3df(0, rand() % 360, 0)));
             }
             break;
         case 1:
