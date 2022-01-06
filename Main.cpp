@@ -7,7 +7,7 @@ using namespace video;
 #pragma comment(lib, "Irrlicht.lib")
 #endif
 
-#include "Game/GameContext.h";
+#include "Game/GameContext.h"
 
 int main() {
     IrrlichtDevice* device = createDevice(EDT_OPENGL, dimension2d<u32>(1024, 768), 16, false, true, false, 0);

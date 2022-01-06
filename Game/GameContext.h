@@ -90,7 +90,6 @@ public:
         smgr->getVideoDriver()->removeAllTextures();
 
         map.computerplayers.clear();
-        map.objects.clear();
         map.weapons.clear();
         map.arrowbolts.clear();
 	}
