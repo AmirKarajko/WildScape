@@ -2,6 +2,31 @@
 #define ARROWBOLT_H
 
 class ArrowBolt {
+private:
+    IVideoDriver* driver;
+
+    vector3df position;
+    vector3df rotation;
+
+    stringw meshPath;
+    stringw texturePath;
+
+    IMesh* mesh;
+
+    void loadModel()
+    {
+        meshPath = "Models/Longbow/longbow_arrow.obj";
+        texturePath = "Models/Longbow/longbow.png";
+        mesh = smgr->getMesh(meshPath);
+        node = smgr->addMeshSceneNode(mesh);
+        if (node)
+        {
+            node->setMaterialFlag(EMF_LIGHTING, false);
+            node->setMaterialTexture(0, this->driver->getTexture(texturePath));
+            node->setPosition(position);
+            node->setRotation(rotation);
+        }
+    }
 public:
     ISceneManager* smgr;
 
@@ -23,10 +48,14 @@ public:
 		} else return vector3df(0, 0, 0);
 	}
 
-    ArrowBolt(ISceneManager* smgr, IMeshSceneNode* node, IMetaTriangleSelector* world) {
+    ArrowBolt(ISceneManager* smgr, IVideoDriver* driver, vector3df position, vector3df rotation, IMetaTriangleSelector* world) {
         this->smgr = smgr;
-        this->node = node;
+        this->driver = driver;
+        this->position = position;
+        this->rotation = rotation;
         this->world = world;
+
+        loadModel();
 
         collision = smgr->createCollisionResponseAnimator(world, node, vector3df(0.1f, 0.1f, 0.1f), vector3df(0, 0, 0));
         node->addAnimator(collision);

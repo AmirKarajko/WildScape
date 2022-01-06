@@ -91,7 +91,6 @@ public:
 
         map.computerplayers.clear();
         map.weapons.clear();
-        map.arrowbolts.clear();
 	}
 
 	void update() {
@@ -213,9 +212,7 @@ public:
                             break;
                         case 2:
                             if(map.weapons[1].node->isVisible()) {
-                                map.arrowbolts.push_back(ArrowBolt(this->smgr, smgr->addMeshSceneNode(map.longbow_arrowbolt, 0, -1, vector3df(map.player.camera->getPosition().X, map.player.camera->getPosition().Y - 0.2, map.player.camera->getPosition().Z), map.player.camera->getRotation()), map.world));
-                                map.arrowbolts[map.arrowbolts.size() - 1].node->setMaterialFlag(EMF_LIGHTING, false);
-                                map.arrowbolts[map.arrowbolts.size() - 1].node->setMaterialTexture(0, driver->getTexture("Models/Axe/axe.png"));
+                                map.arrowbolts.push_back(ArrowBolt(this->smgr, this->driver, vector3df(map.player.camera->getPosition().X, map.player.camera->getPosition().Y - 0.2, map.player.camera->getPosition().Z), map.player.camera->getRotation(), map.world));
 
                                 map.weapons[1].node->setFrameLoop(0, 200);
                             }
