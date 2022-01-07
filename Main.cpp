@@ -7,9 +7,10 @@ using namespace video;
 #pragma comment(lib, "Irrlicht.lib")
 #endif
 
-#include "Game/GameContext.h";
+#include "Game/GameContext.h"
 
-int main() {
+int main()
+{
     IrrlichtDevice* device = createDevice(EDT_OPENGL, dimension2d<u32>(1024, 768), 16, false, true, false, 0);
     if (!device)
         return 1;
@@ -21,7 +22,8 @@ int main() {
     context.setDriver(driver);
     context.load();
 
-    while (device->run()) {
+    while (device->run())
+    {
         context.update();
 
         driver->beginScene(true, true, SColor(255, 128, 128, 128));
