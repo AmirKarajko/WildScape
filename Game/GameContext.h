@@ -86,8 +86,6 @@ public:
         gameHud.clear();
 
         smgr->clear();
-
-        map.weapons.clear();
 	}
 
 	void update() {
@@ -151,23 +149,22 @@ public:
                 }
 		    }
 
+
             if(gameMenu->screen_id == GameMenu::GAME) {
                 // Switch Weapon
                 if(eventReceiver->isKeyDown(KEY_KEY_1)) {
+                    map.weaponId = 0;
                     map.weapons[0].node->setVisible(false);
                     map.weapons[1].node->setVisible(false);
-                    map.weaponId = 0;
-
                     for(int i = 0; i < gameHud.size(); i++)
                         gameHud[i].image->remove();
                     gameHud.clear();
                 }
 
                 if(eventReceiver->isKeyDown(KEY_KEY_2)) {
+                    map.weaponId = 1;
                     map.weapons[0].node->setVisible(true);
                     map.weapons[1].node->setVisible(false);
-                    map.weaponId = 1;
-
                     for(int i = 0; i < gameHud.size(); i++)
                         gameHud[i].image->remove();
                     gameHud.clear();
@@ -175,11 +172,10 @@ public:
                     gameHud.push_back(Hud(guienv, driver->getTexture("Models/Hud/axe.png"), position2d<s32>(25, 480)));
                 }
                 if(eventReceiver->isKeyDown(KEY_KEY_3)) {
+                    map.weaponId = 2;
                     map.weapons[0].node->setVisible(false);
                     map.weapons[1].node->setVisible(true);
-                    map.weaponId = 2;
-
-                    for(int i = 0; i < gameHud.size(); i++)
+                        for(int i = 0; i < gameHud.size(); i++)
                         gameHud[i].image->remove();
                     gameHud.clear();
 
@@ -191,28 +187,23 @@ public:
                     if(!actionButtonPressed) {
                         switch(map.weaponId) {
                         case 1:
-                            if(map.weapons[0].node->isVisible()) {
-                                map.weapons[0].node->setFrameLoop(0, 200);
-                                for(int i = 0; i < map.objects.size(); i++) {
-                                    if(map.objects[i].id == GameObject::TREE) {
-                                        if(map.objects[i].PlayerCollision(map.player)) {
-                                            map.objects[i].health = 0;
-                                        }
+                            map.weapons[0].node->setFrameLoop(0, 200);
+                            for(int i = 0; i < map.objects.size(); i++) {
+                                if(map.objects[i].id == GameObject::TREE) {
+                                    if(map.objects[i].PlayerCollision(map.player)) {
+                                        map.objects[i].health = 0;
                                     }
                                 }
-                                for(int j = 0; j < map.computerplayers.size(); j++) {
-                                    if(map.computerplayers[j].PlayerCollision(map.player)) {
-                                        map.computerplayers[j].health--;
-                                    }
+                            }
+                            for(int j = 0; j < map.computerplayers.size(); j++) {
+                                if(map.computerplayers[j].PlayerCollision(map.player)) {
+                                    map.computerplayers[j].health--;
                                 }
                             }
                             break;
                         case 2:
-                            if(map.weapons[1].node->isVisible()) {
-                                map.arrowbolts.push_back(ArrowBolt(this->smgr, this->driver, vector3df(map.player.camera->getPosition().X, map.player.camera->getPosition().Y - 0.2, map.player.camera->getPosition().Z), map.player.camera->getRotation(), map.world));
-
-                                map.weapons[1].node->setFrameLoop(0, 200);
-                            }
+                            map.weapons[1].node->setFrameLoop(0, 200);
+                            map.arrowbolts.push_back(ArrowBolt(this->smgr, this->driver, vector3df(map.player.camera->getPosition().X, map.player.camera->getPosition().Y - 0.2, map.player.camera->getPosition().Z), map.player.camera->getRotation(), map.world));
                             break;
                         default:
                             break;

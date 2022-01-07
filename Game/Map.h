@@ -103,26 +103,8 @@ private:
 
         player.addCollision(this->smgr, this->world);
 
-        // Axe
-        weapons.push_back(Weapon(this->smgr, smgr->addAnimatedMeshSceneNode(axe, player.camera, -1)));
-        weapons[0].node->setMaterialFlag(EMF_LIGHTING, false);
-        weapons[0].node->setPosition(core::vector3df(0.25, -0.6, 0.6));
-        weapons[0].node->setRotation(core::vector3df(0, -180, 0));
-        weapons[0].node->setAnimationSpeed(200);
-        weapons[0].node->setFrameLoop(0, 0);
-        weapons[0].node->setMaterialTexture(0, driver->getTexture("Models/Axe/axe.png"));
-        weapons[0].node->setVisible(false);
-
-        // Longbow
-        weapons.push_back(Weapon(this->smgr, smgr->addAnimatedMeshSceneNode(longbow, player.camera, -1)));
-        weapons[1].node->setMaterialFlag(EMF_LIGHTING, false);
-        weapons[1].node->setPosition(core::vector3df(0.25, -0.3, 0.75));
-        weapons[1].node->setRotation(core::vector3df(0, -180, 0));
-        weapons[1].node->setAnimationSpeed(200);
-        weapons[1].node->setFrameLoop(0, 0);
-        weapons[1].node->setLoopMode(false);
-        weapons[1].node->setMaterialTexture(0, driver->getTexture("Models/Longbow/longbow.png"));
-        weapons[1].node->setVisible(false);
+        weapons.push_back(Weapon(this->smgr, this->driver, 0, player.camera));
+        weapons.push_back(Weapon(this->smgr, this->driver, 1, player.camera));
     }
 
 public:
